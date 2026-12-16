@@ -1,10 +1,23 @@
-# 中国中小企业（15–100 人）AI 增能落地手册（`v0.1` 框架稿）
+# 中国中小企业（15–100 人）AI 增能落地参考手册（`v0.2` 框架稿）
 
-> **一句话定位**：面向 15–100 人中国传统/半数字化中小企业的「增长不增编 × 编外学徒制」AI 轻量落地手册——含 A/B 类真账 ROI 计算器、15 分钟老师傅访谈采矿模板、Day 0–14 安全施工表与非科班业务负责人双盲验收协议。
+> **一句话定位**：写给面向 15–100 人中国传统中小企业的**一线 AI 落地顾问 / 售前交付人 / 务实老板**——**不颠覆企业原有格局、不替老板硬改薪酬与人事制度**，从一线第一性原理出发，专注解决真正决定成败的 3 件事：**怎么低阻力卖出去（种下种子）、怎么让普通员工零负担用起来、怎么靠清晰验收尺子稳稳收回尾款**。
 >
-> **English Summary**: *A lightweight, CC-BY-4.0 Chinese AI adoption playbook for 15–100 person traditional SMBs (`cn-smb-ai-augmentation-playbook`). Built around "growth without headcount expansion" and an "apprentice-in-the-loop" model—providing A/B-type ROI accounting (with a zero-dependency Python calculator), a 15-minute domain-expert interview guide, a Day 0–14 low-risk rollout schedule, and a business-owner AI verification protocol. Status: v0.1 framework draft (unverified in live client deployments).*
+> **English Summary**: *A practical, CC-BY-4.0 Chinese AI adoption reference playbook (`v0.2` draft) for 15–100 person traditional SMBs in China (`cn-smb-ai-augmentation-playbook`). Built from the frontline advisor/FDE perspective—avoiding disruptive org overhauls while focusing on 3 core goals: low-friction adoption, genuine frontline usage, and clear milestone acceptance. Incorporates 5 waves of Chinese enterprise empirical evidence (1895–2026), A/B-type ROI accounting (with a zero-dependency Python calculator), a 20-order reverse data guide, and a business-owner AI verification protocol. Status: v0.2 reference draft (unverified in live client deployments).*
 
-> ⚠️ **版本边界声明（v0.1）**：本仓库为**未经真实企业客户现场端到端实测验证**的轻量框架稿，所有企业算例与 Skill 测试集均为显式标注的 `[虚构算例 / 合成测试样例]`，仅演示方法论与计算口径，不构成任何收益承诺。作者署名：**FOCH**，采用 [CC BY 4.0](./LICENSE) 协议开源（欢迎在保留署名的前提下自由商用与改写）。
+> ⚠️ **性质与边界声明（v0.2 必读）**：
+> 1. **仅作参考框架与沟通种子，非强加给企业的颠覆式改革方案**：外来顾问/服务商不介入企业核心权力、家族财务、劳动合同与薪酬分配；文中涉及组织深水区激励的条目均标注为「老板内部参考种子」，由老板在尝到小切口甜头后自行决定何时启用。
+> 2. **尚未经真实企业客户现场端到端实测验证**：本手册全部算例、样例卡与实验阈值均为显式标注的 `[虚构算例 / 合成样例 / 待证伪假设]`，不构成任何收益承诺。作者署名：**FOCH**，采用 [CC BY 4.0](./LICENSE) 协议开源。
+
+---
+
+## 一线第一性原理：外来落地人只抓能赢 80% 的 3 件事
+
+很多企业 AI 落地失败，不是技术不行，而是外来顾问一进门就想帮老板“重构组织、重洗全厂 BOM、重签考核制度”——还没见到效果，老板和老员工先把你当成搅局的麻烦。
+
+本手册把战线严控在**外来角色真正能掌控、也能给老板立竿见影的 3 个支点**：
+1. **怎么卖出去（种下种子）**：用老板亲历过的中国本土教训（如 2000 年代 ERP 吃灰、近十年机器换人分化）说人话，不画大饼、不颠覆公司，只切 **1 个低敏感、高烦躁的脏活点**低成本试跑，在老板心里种下一颗可信任的种子。
+2. **怎么让员工用起来（零负担不越界）**：主动避开采购、底价审批、家族财务等核心利益雷区；不靠强制打卡，用 **20 张脱敏旧单**把 1 个高频小助手嵌进现有企微/钉钉，做到比员工自己查表更省事、不替人担责。
+3. **怎么收回尾款（尺子前置不扯皮）**：Day 0 就和老板对齐极简、肉眼可见的 14 天验收标准（如 20 张旧单红线拦截通过 + 普通员工撤催报后依然自发在用），跑通闭环、体面收尾款，再等种子自然发芽做深合作。
 
 ---
 
@@ -12,14 +25,14 @@
 
 | 模块 | 文件 | 核心用途 |
 | :--- | :--- | :--- |
-| **真账算账** | [01-triage-and-roi.md](./01-triage-and-roi.md) | **A/B 两类中小企业分诊与真账 ROI 公式**（现金与内部工时分账、防重复扣减） |
-| **可执行工具** | [tools/roi_calculator.py](./tools/roi_calculator.py) | **零依赖 Python 3 真账 ROI 计算器**（附 [tests/test_roi_calculator.py](./tests/test_roi_calculator.py) 单元测试） |
-| **采矿与模板** | [02-master-interview-and-skill-card.md](./02-master-interview-and-skill-card.md) | **15 分钟老师傅口述采矿提纲 + 带脱敏白名单的空白 Skill 卡** |
-| **满血样例** | [examples/sk001_inquiry_demo.md](./examples/sk001_inquiry_demo.md) | **`[合成样例]` 完整非标询盘 Skill 卡 + 8 题红线拦截自测集** |
-| **14 天施工** | [03-day0-to-day14-execution.md](./03-day0-to-day14-execution.md) | **中小企业 Day 0–14 轻量施工表**（预算与安全硬闸门、同步废止旧表、撤催报验真） |
-| **历史纠偏** | [04-historical-analogy-pitfalls.md](./04-historical-analogy-pitfalls.md) | **历史类比的误用提醒**（纺织机/ATM 哪些能借、哪些照搬必翻车） |
-| **来源核验** | [05-sources-and-verification.md](./05-sources-and-verification.md) | **公开来源与核验状态台账**（逐条标明原文 / 二手转述 / 单平台样本边界） |
-| **管 AI 协议** | [06-business-owner-ai-protocol.md](./06-business-owner-ai-protocol.md) | **非科班业务负责人 AI 协作与双盲验收协议**（先问清单 + 盲出/审稿分步 + 验收回执） |
+| **真账与回款口径** | [01-triage-and-roi.md](./01-triage-and-roi.md) | **A/B 类及有账/没账分诊 + 真账 ROI 公式**（严格剥离未兑现虚账，帮老板算清小试错账） |
+| **可执行算账工具** | [tools/roi_calculator.py](./tools/roi_calculator.py) | **零依赖 Python 3 真账 ROI 计算器**（附 [tests/test_roi_calculator.py](./tests/test_roi_calculator.py) 单元测试） |
+| **采矿与旧单倒长** | [02-master-interview-and-skill-card.md](./02-master-interview-and-skill-card.md) | **15 分钟老师傅采矿 + 20 张旧单倒长法 + 空白 Skill 卡**（无标准 BOM 也能快速起步） |
+| **满血合成样例** | [examples/sk001_inquiry_demo.md](./examples/sk001_inquiry_demo.md) | **`[合成样例]` 非标包装询盘完整 Skill 卡 + 8 题红线拦截自测集** |
+| **14 天三关施工** | [03-day0-to-day14-execution.md](./03-day0-to-day14-execution.md) | **签单避雷 → 员工用起来 → 稳收尾款施工表**（文末单列“给老板的深水区参考种子”） |
+| **中外本土镜鉴** | [04-historical-analogy-pitfalls.md](./04-historical-analogy-pitfalls.md) | **中国 5 轮企业史 × 欧美镜鉴：开工前 5 道必答检查题**（用本土故事给老板种种子、防画饼） |
+| **来源核验台账** | [05-sources-and-verification.md](./05-sources-and-verification.md) | **中外公开来源与样本边界台账**（含中国官方统计、顶级双刊实证与严禁拼接声明） |
+| **业务管 AI 协议** | [06-business-owner-ai-protocol.md](./06-business-owner-ai-protocol.md) | **非科班业务负责人 AI 协作与双盲验收协议**（前置脱敏 + 先问清单 + 盲出/审稿分步 + 验收回执） |
 
 ---
 
@@ -28,37 +41,31 @@
 纯 Python 3 标准库，零外部依赖、老电脑拔网线即可运行：
 
 ```bash
-# 运行内置 A 类虚构算例（默认输出中文明细与止损预警）
+# 运行内置 A 类虚构算例（缺带宽/多接单口径）
 python3 tools/roi_calculator.py --demo a
 
-# 运行内置 B 类虚构算例（演示基线减损口径，防重复扣减）
+# 运行内置 B 类虚构算例（需求封顶/减返工口径，现金项严格剥离未兑现产出）
 python3 tools/roi_calculator.py --demo b
 
 # 运行全部单元测试
-python3 -m unittest discover -s tests -v
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v
 ```
 
 ---
 
 ## 中小企业老板最常问的 5 个问题（FAQ）
 
-**1. 30 人的传统中小企业，没有程序员，适合上 AI 吗？**
-适合，但绝不能照搬大厂重数仓或半年定制模型。只挑 1–2 个高频、容错度较高、依赖老员工经验的非结构化环节（如杂乱询盘初筛、方案草稿、客诉归因），先把钱的真账算清楚，用 14 天轻量试跑验真，跑不过账立刻叫停。
+**1. 30 人的传统中小企业，连 ERP 都没跑顺，现在能上 AI 吗？**
+能，但绝不是“先花半年清全厂主数据、重改全部流程”。只抽 1 个低敏感高频痛点（如杂乱询盘缺项检查），拿最近 20 张脱敏旧单倒长出 1 张核对卡，14 天跑通一个小闭环再谈下一步，不颠覆公司现有运转。
 
 **2. 员工每天省下 1 小时，能算成公司多赚了钱吗？**
-不能。如果公司本身需求已饱和（B 类企业），员工省下的 1 小时既没多接单也没减工资，就不等于现金利润。B 类企业只认“相对上线前基线实降的返工赔付 + 新人提前独立上手的有效产出”，详见 [01-triage-and-roi.md](./01-triage-and-roi.md)。
+不能。如果公司本身需求已饱和（B 类企业），员工省下的 1 小时既没多接单也没减工资，就不等于现金利润。B 类企业现金口径只认相对基线实降的返工赔付，未兑现的间接效率绝不吹成现金盈利（详见 [01-triage-and-roi.md](./01-triage-and-roi.md)）。
 
-**3. 买了 AI 工具，为什么员工要么不用，要么刷聊天量应付检查？**
-两大死因：① 把“Token 消耗/使用率”写进 KPI 触发刷量表演；② 旧台账不废止导致员工多干一道活，或员工担心“交完经验就被裁”。解法是取消一切投入量 KPI、公开承诺试点期不因提效倒扣编制、同步废止对应旧手续，撤掉催报后看 Day 14 自然回头率（见 [03-day0-to-day14-execution.md](./03-day0-to-day14-execution.md)）。
+**3. 当年上 ERP 员工阳奉阴违，怎么保证这次 AI 员工真愿意用？**
+三条一线土办法：① 首切口避开采购、定价等敏感权力区，不让关键人觉得“来查我”；② 把按钮嵌进员工原本在用的企微/钉钉里，做得比手查资料更顺手；③ 不考 Token 打卡、只看撤掉催报后员工还会不会自己回来点（详见 [03-day0-to-day14-execution.md](./03-day0-to-day14-execution.md)）。
 
 **4. 把客户聊天记录、报价单喂给 AI，会不会泄密或乱承诺吃罚单？**
-直接整段粘贴公网 AI 风险极高。必须在 Day 0 建立**输入前强制脱敏与可外发字段白名单**（剔除客户姓名、手机号、地址、涉密底价），工资表与核心财务底账物理隔离禁入 AI 层，并且由业务员人工复核后才能发出（见 [02-master-interview-and-skill-card.md](./02-master-interview-and-skill-card.md) 与 [03-day0-to-day14-execution.md](./03-day0-to-day14-execution.md)）。
+直接整段粘贴公网 AI 风险极高。必须在 Day 0 建立**输入前强制脱敏与可外发字段白名单**（剔除姓名、手机号、门牌地址、底价），工资表与财务底账物理隔离，且仅生成草稿由业务员复核发出（见 [02](./02-master-interview-and-skill-card.md) 与 [03](./03-day0-to-day14-execution.md)）。
 
-**5. 老板不懂代码，怎么防 AI 一本正经胡说八道、顺着自己拍马屁？**
-用 [06-business-owner-ai-protocol.md](./06-business-owner-ai-protocol.md) 的 4 条硬规则：7 类高危动作先问人、查无实据必须回「根据现有资料无法确认」、重要决策走“脱敏后异构双盲出方案 + 独立反向挑刺”、交付强制拆清「已实测项 / 未实测项」并由真人勾选验收回执。
-
----
-
-## 为什么这套手册只聚焦“15–100 人中小企业”？
-
-GitHub 上已有优秀的大厂内部赋能手册（如 `github/ai-adoption-playbook`）和面向工程师的全栈技术指南。本手册专注补齐**无算法团队、现金流紧、靠老师傅口口相传运转的中国中小企业**这一块轻量落地拼图，欢迎一线实干派提交 Issue 补充反例与实测数据。
+**5. 老板不懂代码，怎么防 AI 胡说八道或外来服务商画大饼？**
+用 [06-business-owner-ai-protocol.md](./06-business-owner-ai-protocol.md) 的 5 条硬约束管住 AI，同时在 Day 0 把 14 天交付验收尺子写在一页纸上——看得见、测得出再结尾款。

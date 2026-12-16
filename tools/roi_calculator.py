@@ -77,6 +77,7 @@ class ROIResult:
     total_cost: str
     net_benefit: str
     cash_only_net: str
+    cash_backed_net_without_indirect: str
     stop_loss_triggered: bool
     stop_loss_reasons: list[str]
     risk_note: str
@@ -94,6 +95,7 @@ def calculate_type_a(
     gross_margin_per_order: Decimal | int | float | str,
     tool_monthly_cost: Decimal | int | float | str,
     external_maintenance_cost: Decimal | int | float | str = 0,
+    one_time_incentive_cost: Decimal | int | float | str = 0,
     old_minutes_per_order: Decimal | int | float | str = 0,
     new_minutes_per_order: Decimal | int | float | str = 0,
     total_monthly_orders: int = 0,
@@ -111,6 +113,7 @@ def calculate_type_a(
     margin = _to_decimal(gross_margin_per_order, "gross_margin_per_order")
     tool_cost = _to_decimal(tool_monthly_cost, "tool_monthly_cost")
     ext_maint = _to_decimal(external_maintenance_cost, "external_maintenance_cost")
+    incentive_cost = _to_decimal(one_time_incentive_cost, "one_time_incentive_cost")
     old_min = _to_decimal(old_minutes_per_order, "old_minutes_per_order")
     new_min = _to_decimal(new_minutes_per_order, "new_minutes_per_order")
     staff_rate = _to_decimal(staff_hourly_rate, "staff_hourly_rate")
@@ -122,7 +125,7 @@ def calculate_type_a(
         old_min, new_min, total_orders, staff_rate
     )
     rescue_cost = _money(rescue_hrs * expert_rate)
-    cash_cost = _money(tool_cost + ext_maint)
+    cash_cost = _money(tool_cost + ext_maint + incentive_cost)
     internal_cost = _money(inc_review_cost + rescue_cost)
     loss_cost = _money(rework_loss)
 
@@ -149,6 +152,7 @@ def calculate_type_a(
         total_cost=str(total_cost),
         net_benefit=str(net_benefit),
         cash_only_net=str(cash_only_net),
+        cash_backed_net_without_indirect=str(net_benefit),
         stop_loss_triggered=bool(reasons),
         stop_loss_reasons=reasons,
         risk_note=RISK_NOTE,
@@ -162,6 +166,7 @@ def calculate_type_b(
     onboarding_productivity_gain: Decimal | int | float | str = 0,
     tool_monthly_cost: Decimal | int | float | str,
     external_maintenance_cost: Decimal | int | float | str = 0,
+    one_time_incentive_cost: Decimal | int | float | str = 0,
     old_minutes_per_order: Decimal | int | float | str = 0,
     new_minutes_per_order: Decimal | int | float | str = 0,
     total_monthly_orders: int = 0,
@@ -171,8 +176,8 @@ def calculate_type_b(
 ) -> ROIResult:
     """
     B 类企业（需求饱和/红海内卷型）：
-    采用相对基线净减损（baseline - post）+ 新人提前独立上手有效产出，
-    不再重复扣减 post_rework_and_claims，杜绝重复计损。
+    采用相对基线净减损（baseline - post），不再重复扣减 post_rework_and_claims；
+    且仅现金口径严格剥离未兑现的新人上手间接产出（onboarding_productivity_gain）。
     """
     total_orders = _to_non_negative_int(total_monthly_orders, "total_monthly_orders")
 
@@ -181,6 +186,7 @@ def calculate_type_b(
     onboarding_gain = _to_decimal(onboarding_productivity_gain, "onboarding_productivity_gain")
     tool_cost = _to_decimal(tool_monthly_cost, "tool_monthly_cost")
     ext_maint = _to_decimal(external_maintenance_cost, "external_maintenance_cost")
+    incentive_cost = _to_decimal(one_time_incentive_cost, "one_time_incentive_cost")
     old_min = _to_decimal(old_minutes_per_order, "old_minutes_per_order")
     new_min = _to_decimal(new_minutes_per_order, "new_minutes_per_order")
     staff_rate = _to_decimal(staff_hourly_rate, "staff_hourly_rate")
@@ -191,7 +197,7 @@ def calculate_type_b(
         old_min, new_min, total_orders, staff_rate
     )
     rescue_cost = _money(rescue_hrs * expert_rate)
-    cash_cost = _money(tool_cost + ext_maint)
+    cash_cost = _money(tool_cost + ext_maint + incentive_cost)
     internal_cost = _money(inc_review_cost + rescue_cost)
 
     net_loss_reduction = _money(base_loss - post_loss)
@@ -199,16 +205,21 @@ def calculate_type_b(
     # 关键防重复扣减：净减损已含上线后返工赔付，总成本只扣现金支出 + 内部机会成本
     total_cost = _money(cash_cost + internal_cost)
     net_benefit = _money(gross_benefit - total_cost)
-    cash_only_net = _money(gross_benefit - cash_cost)
+    # 关键防虚增现金：仅现金口径严格只算“实降现金返工 - 直接现金支出”，不含未兑现间接产出
+    cash_only_net = _money(net_loss_reduction - cash_cost)
+    # 剔除间接产出后的纯实打实综合净收益（用于最严格复盘）
+    cash_backed_net_without_indirect = _money(net_loss_reduction - total_cost)
 
     reasons: list[str] = []
     if post_loss > base_loss:
         reasons.append(f"上线后返工赔付（{post_loss} 元）高于基线（{base_loss} 元），质量恶化")
+    if cash_only_net <= Decimal("0"):
+        reasons.append(f"仅现金口径净收益非正（{cash_only_net} 元，未计入间接产出）")
     if net_benefit <= Decimal("0"):
         reasons.append(f"综合口径月度净收益非正（{net_benefit} 元）")
 
     return ROIResult(
-        enterprise_type="B（需求饱和/红海内卷型｜防重复扣减口径）",
+        enterprise_type="B（需求饱和/红海内卷型｜防重复扣减+现金去水分口径）",
         gross_benefit=str(gross_benefit),
         cash_cost=str(cash_cost),
         incremental_review_hours=str(inc_hours),
@@ -219,6 +230,7 @@ def calculate_type_b(
         total_cost=str(total_cost),
         net_benefit=str(net_benefit),
         cash_only_net=str(cash_only_net),
+        cash_backed_net_without_indirect=str(cash_backed_net_without_indirect),
         stop_loss_triggered=bool(reasons),
         stop_loss_reasons=reasons,
         risk_note=RISK_NOTE,
@@ -227,13 +239,18 @@ def calculate_type_b(
 
 def format_report(result: ROIResult) -> str:
     status = "🔴 触发叫停/复盘止损阀" if result.stop_loss_triggered else "🟢 净收益为正（可保留观察）"
+    benefit_label = (
+        "1. 综合毛收益（含估算间接产出）"
+        if result.enterprise_type.startswith("B")
+        else "1. 真实兑现毛利（毛口径）"
+    )
     lines = [
         "=== 中小企业 AI 增能真账 ROI 试算结果 ===",
         f"企业分诊类型：{result.enterprise_type}",
         f"核验状态：{status}",
         "-" * 42,
-        f"1. 真实兑现收益（毛口径）：{result.gross_benefit} 元",
-        f"2. 直接现金支出（工具+外维）：{result.cash_cost} 元",
+        f"{benefit_label}：{result.gross_benefit} 元",
+        f"2. 直接现金支出（工具+外维+可选激励）：{result.cash_cost} 元",
         f"3. 内部机会成本合计：{result.internal_opportunity_cost} 元"
         f"（复核净增量 {result.incremental_review_hours}h = {result.incremental_review_cost} 元；"
         f"骨干救场 = {result.expert_rescue_cost} 元）",
@@ -242,7 +259,8 @@ def format_report(result: ROIResult) -> str:
         f"5. 综合口径总成本：{result.total_cost} 元",
         "-" * 42,
         f"▶ 综合口径月度净收益：{result.net_benefit} 元",
-        f"▶ 仅现金口径净收益（不含内部工时折算）：{result.cash_only_net} 元",
+        f"▶ 剔除未兑现间接产出后的综合净收益：{result.cash_backed_net_without_indirect} 元",
+        f"▶ 仅现金口径净收益（不含间接产出与内部工时折算）：{result.cash_only_net} 元",
     ]
     if result.stop_loss_reasons:
         lines.append("触发止损原因：")
@@ -299,6 +317,7 @@ def main(argv: list[str] | None = None) -> int:
     # 通用成本参数（默认 None，以便检测与 --demo 冲突的冗余参数）
     parser.add_argument("--tool-cost", default=None, help="模型与轻工具月费（元）")
     parser.add_argument("--ext-maint", default=None, help="外部维护费（元）")
+    parser.add_argument("--incentive-cost", default=None, help="可选一次性小额奖励/红包支出（元，默认 0）")
     parser.add_argument("--old-min", default=None, help="旧流程单均人工耗时（分钟）")
     parser.add_argument("--new-min", default=None, help="新流程单均人工复核耗时（分钟）")
     parser.add_argument("--total-orders", type=int, default=None, help="月度处理总单数")
@@ -315,12 +334,12 @@ def main(argv: list[str] | None = None) -> int:
     # B 类参数
     parser.add_argument("--base-loss", default=None, help="[B类] 上线前基线月度返工与赔付（元）")
     parser.add_argument("--post-loss", default=None, help="[B类] 上线后实际月度返工与赔付（元）")
-    parser.add_argument("--onboarding-gain", default=None, help="[B类] 新人提前上手释放的有效产出（元）")
+    parser.add_argument("--onboarding-gain", default=None, help="[B类] 新人提前上手估算间接产出（元，不计入现金口径）")
 
     args = parser.parse_args(argv)
 
     custom_fields = [
-        "tool_cost", "ext_maint", "old_min", "new_min", "total_orders",
+        "tool_cost", "ext_maint", "incentive_cost", "old_min", "new_min", "total_orders",
         "staff_rate", "rescue_hours", "expert_rate", "added_orders", "margin",
         "rework_loss", "min_orders", "base_loss", "post_loss", "onboarding_gain",
     ]
@@ -340,11 +359,14 @@ def main(argv: list[str] | None = None) -> int:
             b_only = [f for f in ("base_loss", "post_loss", "onboarding_gain") if getattr(args, f) is not None]
             if b_only:
                 raise ValueError(f"A 类模式不支持 B 类专属参数: {', '.join(b_only)}")
+            if args.added_orders is None or args.margin is None:
+                raise ValueError("A 类模式必须显式传入 --added-orders 和 --margin（即使为 0 也须明确填写）")
             result = calculate_type_a(
-                added_qualified_orders=0 if args.added_orders is None else args.added_orders,
-                gross_margin_per_order="0" if args.margin is None else args.margin,
+                added_qualified_orders=args.added_orders,
+                gross_margin_per_order=args.margin,
                 tool_monthly_cost="0" if args.tool_cost is None else args.tool_cost,
                 external_maintenance_cost="0" if args.ext_maint is None else args.ext_maint,
+                one_time_incentive_cost="0" if args.incentive_cost is None else args.incentive_cost,
                 old_minutes_per_order="0" if args.old_min is None else args.old_min,
                 new_minutes_per_order="0" if args.new_min is None else args.new_min,
                 total_monthly_orders=0 if args.total_orders is None else args.total_orders,
@@ -358,12 +380,18 @@ def main(argv: list[str] | None = None) -> int:
             a_only = [f for f in ("added_orders", "margin", "rework_loss", "min_orders") if getattr(args, f) is not None]
             if a_only:
                 raise ValueError(f"B 类模式不支持 A 类专属参数: {', '.join(a_only)}")
+            if args.base_loss is None or args.post_loss is None:
+                raise ValueError(
+                    "B 类模式必须显式同时传入 --base-loss 和 --post-loss"
+                    "（即使上线后返工为 0 也须明确填 0，防止漏填误判零返工）"
+                )
             result = calculate_type_b(
-                baseline_rework_and_claims="0" if args.base_loss is None else args.base_loss,
-                post_rework_and_claims="0" if args.post_loss is None else args.post_loss,
+                baseline_rework_and_claims=args.base_loss,
+                post_rework_and_claims=args.post_loss,
                 onboarding_productivity_gain="0" if args.onboarding_gain is None else args.onboarding_gain,
                 tool_monthly_cost="0" if args.tool_cost is None else args.tool_cost,
                 external_maintenance_cost="0" if args.ext_maint is None else args.ext_maint,
+                one_time_incentive_cost="0" if args.incentive_cost is None else args.incentive_cost,
                 old_minutes_per_order="0" if args.old_min is None else args.old_min,
                 new_minutes_per_order="0" if args.new_min is None else args.new_min,
                 total_monthly_orders=0 if args.total_orders is None else args.total_orders,

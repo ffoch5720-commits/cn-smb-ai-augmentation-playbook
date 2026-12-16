@@ -65,10 +65,10 @@ class TestROICalculator(unittest.TestCase):
         self.assertTrue(res.stop_loss_triggered)
         self.assertEqual(len(res.stop_loss_reasons), 2)
 
-    def test_type_b_no_double_counting(self) -> None:
-        """B 类采用相对基线净减损，绝不重复扣减上线后返工赔付。"""
-        # 基线 6500 -> 上线后 2100 => 净减损 4400 + 新人上手 1200 = 5600
-        # 总成本 = 现金(800+200=1000) + 内部(8*100=800) = 1800（绝不再扣 2100！）
+    def test_type_b_no_double_counting_and_cash_excludes_indirect(self) -> None:
+        """B 类防重复扣减，且仅现金口径严格剔除未兑现的新人上手间接产出。"""
+        # 基线 6500 -> 上线后 2100 => 实降现金损耗 4400；新人估算间接产出 1200（不进现金口径）
+        # 现金支出 800+200=1000；内部机会成本 8*100=800；总成本 1800
         res = calculate_type_b(
             baseline_rework_and_claims=6500,
             post_rework_and_claims=2100,
@@ -81,7 +81,24 @@ class TestROICalculator(unittest.TestCase):
         self.assertEqual(res.gross_benefit, "5600.00")
         self.assertEqual(res.total_cost, "1800.00")
         self.assertEqual(res.net_benefit, "3800.00")
+        self.assertEqual(res.cash_only_net, "3400.00")
+        self.assertEqual(res.cash_backed_net_without_indirect, "2600.00")
         self.assertFalse(res.stop_loss_triggered)
+
+    def test_type_b_unmonetized_gain_cannot_mask_negative_cash(self) -> None:
+        """回归测试：若实降现金损耗不足以覆盖工具现金支出，即便新人估算产出很高也必须触发现金止损。"""
+        res = calculate_type_b(
+            baseline_rework_and_claims=1500,
+            post_rework_and_claims=1000,
+            onboarding_productivity_gain=3000,
+            tool_monthly_cost=800,
+            one_time_incentive_cost=200,
+        )
+        self.assertEqual(res.cash_cost, "1000.00")
+        self.assertEqual(res.cash_only_net, "-500.00")
+        self.assertEqual(res.net_benefit, "2500.00")
+        self.assertTrue(res.stop_loss_triggered)
+        self.assertTrue(any("仅现金口径" in r for r in res.stop_loss_reasons))
 
     def test_type_b_quality_deterioration_triggers_stop_loss(self) -> None:
         """B 类若上线后返工反而高于基线，即便新人有产出也必须触发止损预警。"""
@@ -162,6 +179,39 @@ class TestROICalculator(unittest.TestCase):
             text=True,
         )
         self.assertNotEqual(p3.returncode, 0)
+
+    def test_cli_requires_explicit_core_fields(self) -> None:
+        """回归测试：B 类漏传 --post-loss 不得默认 0 误报盈利；A 类漏传核心参数亦须报错退出。"""
+        pb = subprocess.run(
+            [
+                sys.executable,
+                str(ROOT / "tools" / "roi_calculator.py"),
+                "--type",
+                "b",
+                "--base-loss",
+                "1500",
+                "--tool-cost",
+                "1000",
+            ],
+            capture_output=True,
+            text=True,
+        )
+        self.assertNotEqual(pb.returncode, 0)
+        pa = subprocess.run(
+            [
+                sys.executable,
+                str(ROOT / "tools" / "roi_calculator.py"),
+                "--type",
+                "a",
+                "--added-orders",
+                "3",
+                "--tool-cost",
+                "500",
+            ],
+            capture_output=True,
+            text=True,
+        )
+        self.assertNotEqual(pa.returncode, 0)
 
 
 if __name__ == "__main__":
